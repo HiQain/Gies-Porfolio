@@ -1,0 +1,166 @@
+/*
+ * Giesalbon sections — built from the Canva design (1366px wide canvas).
+ * Desktop (>=768px): every element is placed with the design's own coordinates,
+ * scaled by --u (1 design px = 100cqw / 1366).
+ * Mobile (<768px): the same markup flows as a stacked layout (max-md: utilities).
+ */
+
+.gb {
+  container-type: inline-size;
+  font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  /* Canva sets the regular weight slightly tighter than the browser default */
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #202c28;
+  --gb-gold: #c6a66b;
+  --gb-cream: #f5f2e9;
+  --gb-green: #102f29;
+  --gb-ink: #202c28;
+  --gb-lime: #66d60e;
+  --gb-panel: #1c4339;
+}
+
+/* Resets live in the base layer so Tailwind utilities (mobile spacing) can override them */
+@layer base {
+  .gb h1,
+  .gb h2,
+  .gb h3,
+  .gb h4,
+  .gb .gb-serif {
+    font-family: "Gelasio", Georgia, serif;
+    font-weight: 400;
+    letter-spacing: 0;
+    font-variation-settings: normal;
+    line-height: 1.2;
+  }
+
+  .gb .font-bold,
+  .gb strong,
+  .gb .gb-btn {
+    letter-spacing: 0;
+  }
+
+  .gb .gb-sans {
+    font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .gb p,
+  .gb h1,
+  .gb h2,
+  .gb h3,
+  .gb h4 {
+    margin: 0;
+  }
+}
+
+.gb-s {
+  --u: calc(100cqw / 1366);
+  position: relative;
+  overflow: hidden;
+}
+
+.gb-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Layered (lowest) so mobile utilities such as aspect/height can override it */
+@layer base {
+  .gb-img {
+    display: block;
+    object-fit: cover;
+  }
+}
+
+.gb-btn {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: filter 200ms ease, transform 200ms ease;
+}
+
+a.gb-btn:hover,
+button.gb-btn:hover {
+  filter: brightness(1.08);
+}
+
+.gb-field {
+  background: var(--gb-cream);
+  color: var(--gb-green);
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  font: inherit;
+  line-height: 1.2;
+  resize: none;
+}
+
+.gb-field::placeholder {
+  color: var(--gb-green);
+  opacity: 1;
+}
+
+.gb-field:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--gb-gold);
+}
+
+@media (min-width: 768px) {
+  .gb-s {
+    height: calc(var(--h, 768) * var(--u));
+  }
+
+  .gb-a {
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: calc(var(--w) * var(--u));
+    height: calc(var(--hh) * var(--u));
+    margin: 0;
+  }
+
+  .gb-f {
+    font-size: calc(var(--fs) * var(--u));
+  }
+
+  .gb-gap {
+    gap: calc(var(--gap) * var(--u));
+  }
+
+  .gb-pl {
+    padding-left: calc(var(--pl) * var(--u));
+  }
+
+  /* One empty design line (1.2em) before a block / between paragraphs */
+  .gb-lead1 {
+    padding-top: 1.2em;
+  }
+
+  .gb-lead2 {
+    padding-top: 2.4em;
+  }
+
+  .gb-paras > p + p {
+    margin-top: 1.2em;
+  }
+
+  .gb-mobile-only {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .gb-desktop-only {
+    display: none !important;
+  }
+
+  .gb-paras > p + p {
+    margin-top: 1em;
+  }
+}
