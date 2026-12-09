@@ -1,35 +1,24 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type CSSProperties } from "react";
+import { at } from "./shared";
 import { Menu, X } from "lucide-react";
 import { BACKGROUND_PATH, NAV_MAIN, scrollToSection } from "./nav-items";
 
 /**
- * Fixed navigation.
- * Main page, desktop: the design's own header sits inside the hero, so this bar
- * only appears once the hero has scrolled away. Mobile: always present.
- * Background page: always present.
+ * Fixed site header, identical at the top of the page and while scrolling:
+ * transparent over the hero, solid green once scrolled (always on /background).
  */
 export function SiteNav({ page }: { page: "home" | "background" }) {
   const onBackground = page === "background";
-  const [pastHero, setPastHero] = useState(onBackground);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState(onBackground ? "background" : "home");
 
   useEffect(() => {
     if (onBackground) return;
-    const onScroll = () => {
-      const hero = document.getElementById("home");
-      const heroH = hero?.offsetHeight ?? 600;
-      setPastHero(window.scrollY > heroH - 80);
-      setScrolled(window.scrollY > 20);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, [onBackground]);
 
   useEffect(() => {
@@ -71,73 +60,89 @@ export function SiteNav({ page }: { page: "home" | "background" }) {
     scrollToSection(id);
   };
 
+  const solid = onBackground || scrolled;
+  // The design shows no active state at the top of the page; highlight once scrolled.
+  const isActive = (id: string) => solid && active === id;
   const itemCls = (on: boolean) =>
-    `cursor-pointer text-[13px] transition-colors hover:text-[#c6a66b] lg:text-[14px] ${
-      on ? "text-[#c6a66b]" : "text-[#f5f2e9]"
-    }`;
+    `leading-[1.2] transition-colors hover:text-[#c6a66b] ${on ? "text-[#c6a66b]" : ""}`;
 
   return (
-    <div
-      style={{
-        fontFamily: '"Hanken Grotesk", ui-sans-serif, system-ui, sans-serif',
-        letterSpacing: 0,
-      }}
-    >
+    <div>
+      {/*
+        One header everywhere: the design's own header (same positions and sizes as
+        the Canva hero, scaled to the viewport). Transparent over the hero at the
+        top of the main page; solid green once the page scrolls, and on /background.
+      */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-          pastHero
-            ? "translate-y-0 bg-[#102f29]/95 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md"
-            : `md:pointer-events-none md:-translate-y-full md:opacity-0 ${
-                scrolled ? "bg-[#102f29]/95 backdrop-blur-md" : "bg-transparent"
-              }`
+        className={`gb fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${
+          solid
+            ? "bg-[#102f29]/95 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md"
+            : "bg-transparent"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-[1366px] items-center justify-between px-6 md:px-[4.1%]">
+        {/* Desktop: design header */}
+        <div
+          className="relative hidden md:block"
+          style={{ "--u": "calc(100cqw / 1366)", height: "calc(86 * var(--u))" } as CSSProperties}
+        >
           <button
             type="button"
             onClick={() => go("home")}
-            className="cursor-pointer text-[20px] font-bold text-[#c6a66b] md:text-[22px]"
+            className="gb-a gb-f cursor-pointer text-left font-bold text-[#c6a66b]"
+            style={at(56, 27, { w: 171, fs: 26.1 })}
           >
             GIESALBON.
           </button>
-
-          <nav aria-label="Main" className="hidden items-center gap-7 md:flex lg:gap-9">
-            {NAV_MAIN.slice(0, -1).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => go(item.id)}
-                className={itemCls(active === item.id)}
-              >
-                {item.label.toUpperCase()}
-              </button>
+          <nav
+            aria-label="Main"
+            className="gb-a gb-f gb-gap flex text-[#f5f2e9]"
+            style={at(427, 36, { fs: 16.6, gap: 24.6 })}
+          >
+            {NAV_MAIN.map((item) => (
+              <Fragment key={item.id}>
+                {item.id === "contact" && (
+                  <a href={BACKGROUND_PATH} className={itemCls(isActive("background"))}>
+                    BACKGROUND
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => go(item.id)}
+                  className={`cursor-pointer ${itemCls(isActive(item.id))}`}
+                >
+                  {item.label.toUpperCase()}
+                </button>
+              </Fragment>
             ))}
-            <a href={BACKGROUND_PATH} className={itemCls(active === "background")}>
-              BACKGROUND
-            </a>
+          </nav>
+          <div className="gb-a bg-[#c6a66b]" style={at(56, 84, { w: 1254, h: 2 })} />
+        </div>
+
+        {/* Mobile bar */}
+        <div className="md:hidden">
+          <div className="flex h-16 items-center justify-between px-6">
             <button
               type="button"
-              onClick={() => go("contact")}
-              className={itemCls(active === "contact")}
+              onClick={() => go("home")}
+              className="cursor-pointer text-[20px] font-bold text-[#c6a66b]"
             >
-              CONTACT
+              GIESALBON.
             </button>
-          </nav>
-
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center text-[#f5f2e9] md:hidden"
-          >
-            <Menu className="h-6 w-6" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center text-[#f5f2e9]"
+            >
+              <Menu className="h-6 w-6" />
+            </button>
+          </div>
+          <div className="mx-6 h-px bg-[#c6a66b]" />
         </div>
-        <div className="mx-6 h-px bg-[#c6a66b] md:hidden" />
       </header>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#102f29] px-6 pb-10 md:hidden">
+        <div className="gb fixed inset-0 z-[60] overflow-y-auto bg-[#102f29] px-6 pb-10 md:hidden">
           <div className="flex h-16 items-center justify-between">
             <span className="text-[20px] font-bold text-[#c6a66b]">GIESALBON.</span>
             <button

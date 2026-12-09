@@ -1,6 +1,6 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { IMG, Eyebrow, Leaf, PageFooter, at, sectionH } from "./shared";
-import { BACKGROUND_PATH, NAV_MAIN, scrollToSection } from "./nav-items";
+import { scrollToSection } from "./nav-items";
 
 /* ------------------------------------------------------------------ */
 /* 00 — Hero                                                           */
@@ -14,42 +14,7 @@ export function Hero() {
       <img src={`${IMG}/bg-hero.webp`} alt="" className="gb-cover" fetchPriority="high" />
       <div className="gb-mobile-only absolute inset-0 bg-gradient-to-b from-[#102f29]/55 via-[#102f29]/20 to-[#102f29]/70" />
 
-      {/* Design header (desktop) */}
-      <p
-        className="gb-a gb-f gb-desktop-only font-bold text-[#c6a66b]"
-        style={at(56, 27, { w: 171, fs: 26.1 })}
-      >
-        GIESALBON.
-      </p>
-      <nav
-        aria-label="Primary"
-        className="gb-a gb-f gb-gap gb-desktop-only flex text-[#f5f2e9]"
-        style={at(427, 36, { fs: 16.6, gap: 24.6 })}
-      >
-        {NAV_MAIN.map((item) => (
-          <Fragment key={item.id}>
-            {item.id === "contact" && (
-              <a
-                href={BACKGROUND_PATH}
-                className="leading-[1.2] transition-colors hover:text-[#c6a66b]"
-              >
-                BACKGROUND
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => scrollToSection(item.id)}
-              className="cursor-pointer leading-[1.2] transition-colors hover:text-[#c6a66b]"
-            >
-              {item.label.toUpperCase()}
-            </button>
-          </Fragment>
-        ))}
-      </nav>
-      <div
-        className="gb-a gb-desktop-only bg-[#c6a66b]"
-        style={at(56, 84, { w: 1254, h: 2 })}
-      />
+      {/* The design header is rendered by SiteNav (fixed, same position) */}
 
       <div className="max-md:relative max-md:z-10">
         <h1
